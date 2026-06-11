@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "548715142260",
+    "project_id": "lingualearn22",
+    "storage_bucket": "lingualearn22.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548715142260:android:cf330a1f9d724f571b8521",
+        "android_client_info": {
+          "package_name": "com.example.lingualearn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-6TDXizxql-QfT2JGgBDm3USryMGRISA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- LinguaLearn Premium Color Palette (Light)   -->
+    <!-- ═══════════════════════════════════════════ -->
+
+    <!-- Primary: Deep Indigo -->
+    <color name="md_theme_light_primary">#4F46E5</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#E0E0FF</color>
+    <color name="md_theme_light_onPrimaryContainer">#1A1065</color>
+
+    <!-- Secondary: Vivid Teal / Sky -->
+    <color name="md_theme_light_secondary">#0EA5E9</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#D4F0FF</color>
+    <color name="md_theme_light_onSecondaryContainer">#003350</color>
+
+    <!-- Tertiary: Warm Amber -->
+    <color name="md_theme_light_tertiary">#F59E0B</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#FFF3D4</color>
+    <color name="md_theme_light_onTertiaryContainer">#4A2C00</color>
+
+    <!-- Error -->
+    <color name="md_theme_light_error">#DC2626</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_errorContainer">#FEE2E2</color>
+    <color name="md_theme_light_onErrorContainer">#450A0A</color>
+
+    <!-- Surfaces & Backgrounds -->
+    <color name="md_theme_light_background">#F8F9FF</color>
+    <color name="md_theme_light_onBackground">#1A1B2E</color>
+    <color name="md_theme_light_surface">#F8F9FF</color>
+    <color name="md_theme_light_onSurface">#1A1B2E</color>
+    <color name="md_theme_light_surfaceVariant">#E8E5F3</color>
+    <color name="md_theme_light_onSurfaceVariant">#46444F</color>
+    <color name="md_theme_light_outline">#777590</color>
+    <color name="md_theme_light_surfaceContainer">#F0EEF9</color>
+    <color name="md_theme_light_surfaceContainerHigh">#E8E6F1</color>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Dark Theme Colors                           -->
+    <!-- ═══════════════════════════════════════════ -->
+    <color name="md_theme_dark_primary">#A5B4FC</color>
+    <color name="md_theme_dark_onPrimary">#1E1B4B</color>
+    <color name="md_theme_dark_primaryContainer">#3730A3</color>
+    <color name="md_theme_dark_onPrimaryContainer">#E0E0FF</color>
+
+    <color name="md_theme_dark_secondary">#7DD3FC</color>
+    <color name="md_theme_dark_onSecondary">#003A5C</color>
+    <color name="md_theme_dark_secondaryContainer">#0369A1</color>
+    <color name="md_theme_dark_onSecondaryContainer">#D4F0FF</color>
+
+    <color name="md_theme_dark_tertiary">#FCD34D</color>
+    <color name="md_theme_dark_onTertiary">#4A2C00</color>
+    <color name="md_theme_dark_tertiaryContainer">#B45309</color>
+    <color name="md_theme_dark_onTertiaryContainer">#FFF3D4</color>
+
+    <color name="md_theme_dark_error">#FCA5A5</color>
+    <color name="md_theme_dark_onError">#7F1D1D</color>
+    <color name="md_theme_dark_errorContainer">#991B1B</color>
+    <color name="md_theme_dark_onErrorContainer">#FEE2E2</color>
+
+    <color name="md_theme_dark_background">#0F0F1A</color>
+    <color name="md_theme_dark_onBackground">#E4E2F0</color>
+    <color name="md_theme_dark_surface">#0F0F1A</color>
+    <color name="md_theme_dark_onSurface">#E4E2F0</color>
+    <color name="md_theme_dark_surfaceVariant">#2A2840</color>
+    <color name="md_theme_dark_onSurfaceVariant">#C9C5D6</color>
+    <color name="md_theme_dark_outline">#938FA0</color>
+    <color name="md_theme_dark_surfaceContainer">#1A1A2E</color>
+    <color name="md_theme_dark_surfaceContainerHigh">#242438</color>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Gradient Stops                              -->
+    <!-- ═══════════════════════════════════════════ -->
+    <color name="gradient_start">#4F46E5</color>
+    <color name="gradient_mid">#7C3AED</color>
+    <color name="gradient_end">#0EA5E9</color>
+    <color name="gradient_login_start">#312E81</color>
+    <color name="gradient_login_end">#1E3A5F</color>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Semantic / Feature Colors                   -->
+    <!-- ═══════════════════════════════════════════ -->
+    <color name="success">#10B981</color>
+    <color name="success_light">#D1FAE5</color>
+    <color name="warning">#F59E0B</color>
+    <color name="warning_light">#FEF3C7</color>
+    <color name="info">#3B82F6</color>
+    <color name="info_light">#DBEAFE</color>
+
+    <!-- Quiz Option States -->
+    <color name="option_selected_bg">#EEF2FF</color>
+    <color name="option_selected_stroke">#4F46E5</color>
+    <color name="option_correct_bg">#D1FAE5</color>
+    <color name="option_correct_stroke">#10B981</color>
+    <color name="option_wrong_bg">#FEE2E2</color>
+    <color name="option_wrong_stroke">#DC2626</color>
+
+    <!-- Chat Bubbles -->
+    <color name="chat_ai_bg">#F0EEF9</color>
+    <color name="chat_user_bg">#4F46E5</color>
+    <color name="chat_ai_bg_dark">#242438</color>
+    <color name="chat_user_bg_dark">#3730A3</color>
+
+    <!-- Bottom Nav -->
+    <color name="nav_indicator">#E0E0FF</color>
+    <color name="nav_surface">#FFFFFF</color>
+    <color name="nav_surface_dark">#1A1A2E</color>
+
+    <!-- Dashboard Cards -->
+    <color name="stat_card_1">#EEF2FF</color>
+    <color name="stat_card_2">#D4F0FF</color>
+    <color name="stat_card_3">#FFF3D4</color>
+
+    <!-- Generic -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="scrim">#80000000</color>
+</resources>
