@@ -43,6 +43,16 @@
 
         <!-- Navigation Bar -->
         <item name="android:navigationBarColor">@color/nav_surface_dark</item>
+    
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Lingua.Display</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Lingua.Display</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Lingua.Display</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Lingua.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Lingua.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Lingua.HeadlineSmall</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Lingua.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Lingua.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Lingua.LargeComponent</item>
     </style>
 
 </resources>

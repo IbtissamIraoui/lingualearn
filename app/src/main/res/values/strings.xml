@@ -1,3 +1,41 @@
 <resources>
-    <string name="app_name">LinguaLearn</string>
+    <string name="app_name">Lingo</string>
+
+    <!-- Quiz -->
+    <string name="quiz_time_left">⏱ %1$d s</string>
+    <string name="quiz_score_format">%1$d/%2$d</string>
+    <string name="quiz_generation_error">Impossible de générer le quiz. Vérifiez votre connexion et réessayez.</string>
+    <string name="quiz_level_expert">🏆 Expert</string>
+    <string name="quiz_level_intermediate">📚 Intermédiaire</string>
+    <string name="quiz_level_beginner">🌱 Débutant</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_best_none">--</string>
+    <string name="dashboard_stat_info">%1$s - %2$s</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_quiz">Quiz</string>
+    <string name="nav_tutor">Tuteur IA</string>
+    <string name="nav_scanner">Scanner</string>
+
+    <!-- Accueil -->
+    <string name="home_title">Votre progression</string>
+    <string name="home_subtitle">Bonjour, prêt à pratiquer ?</string>
+    <string name="home_logout">Se déconnecter</string>
+    <string name="home_stat_quiz">quiz</string>
+    <string name="home_stat_best">meilleur score</string>
+    <string name="home_stat_languages">langues</string>
+    <string name="home_by_language">Par langue</string>
+    <string name="home_empty_title">Aucun quiz pour l\'instant</string>
+    <string name="home_empty_body">Passez un premier quiz pour voir votre niveau ici.</string>
+
+    <!-- Parcours -->
+    <string name="home_path_title">Parcours</string>
+    <string name="home_banner_title">Montez de niveau</string>
+    <string name="home_unit_progress">Étape %1$d sur %2$d</string>
+    <string name="home_unit_done">Parcours terminé</string>
+    <string name="home_start">Commencer</string>
+    <string name="nav_profile">Profil</string>
+    <string name="quiz_question_counter">Question %1$d sur %2$d</string>
 </resources>

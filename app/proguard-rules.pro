@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- LinguaLearn ---
+# Gson/Retrofit : les modèles sont sérialisés par réflexion, ne pas renommer leurs champs.
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
+-keep class com.example.lingualearn.OllamaRequest { *; }
+-keep class com.example.lingualearn.OllamaResponse { *; }
+-keep class com.example.lingualearn.quiz.QuizQuestion { *; }
+-keep class com.example.lingualearn.data.local.** { *; }
+-keepattributes SourceFile,LineNumberTable

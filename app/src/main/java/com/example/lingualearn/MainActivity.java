@@ -7,6 +7,9 @@ import android.view.View;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.lingualearn.databinding.ActivityMainBinding;
@@ -14,12 +17,21 @@ import com.example.lingualearn.databinding.ActivityMainBinding;
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
+    private int statusBarInset = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // L'app dessine sous la barre d'état : on décale le contenu des écrans connectés pour ne rien masquer.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars());
+            statusBarInset = bars.top;
+            applyTopInset();
+            return windowInsets;
+        });
 
         setupNavigation();
         checkLoginStatus();
@@ -30,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_dashboard) {
+                replaceFragment(new HomeFragment());
+            } else if (id == R.id.nav_profile) {
                 replaceFragment(new DashboardFragment());
             } else if (id == R.id.nav_quiz) {
                 replaceFragment(new QuizFragment());
@@ -37,9 +51,6 @@ public class MainActivity extends AppCompatActivity {
                 replaceFragment(new AITeacherFragment());
             } else if (id == R.id.nav_camera) {
                 replaceFragment(new CameraFragment());
-            } else if (id == R.id.nav_logout) {
-                showLogoutDialog();
-                return false; // On ne sélectionne pas visuellement l'item logout
             }
             return true;
         });
@@ -68,15 +79,22 @@ public class MainActivity extends AppCompatActivity {
 
         if (isLoggedIn) {
             binding.bottomNavigation.setVisibility(View.VISIBLE);
-            replaceFragment(new DashboardFragment());
+            replaceFragment(new HomeFragment());
             binding.bottomNavigation.setSelectedItemId(R.id.nav_dashboard);
         } else {
             binding.bottomNavigation.setVisibility(View.GONE);
             replaceFragment(new LoginFragment());
         }
+        applyTopInset();
     }
 
-    private void showLogoutDialog() {
+    /** L'écran de connexion couvre toute la fenêtre ; les autres écrans commencent sous la barre d'état. */
+    private void applyTopInset() {
+        boolean loggedInUi = binding.bottomNavigation.getVisibility() == View.VISIBLE;
+        binding.container.setPadding(0, loggedInUi ? statusBarInset : 0, 0, 0);
+    }
+
+    public void showLogoutDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Déconnexion")
                 .setMessage("Voulez-vous vraiment vous déconnecter ?")
@@ -88,9 +106,15 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Utilisé par l'accueil : le bouton « Commencer » du parcours ouvre l'onglet Quiz. */
+    public void openQuizTab() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_quiz);
+    }
+
     public void onLoginSuccess() {
         binding.bottomNavigation.setVisibility(View.VISIBLE);
-        replaceFragment(new DashboardFragment());
+        applyTopInset();
+        replaceFragment(new HomeFragment());
         binding.bottomNavigation.setSelectedItemId(R.id.nav_dashboard);
     }
 

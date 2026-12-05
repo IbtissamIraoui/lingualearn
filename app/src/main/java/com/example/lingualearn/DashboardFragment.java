@@ -1,7 +1,5 @@
 package com.example.lingualearn;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -14,11 +12,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.example.lingualearn.data.local.QuizScoreEntity;
 import com.example.lingualearn.databinding.FragmentDashboardBinding;
+import com.example.lingualearn.viewmodel.QuizViewModel;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class DashboardFragment extends Fragment {
@@ -35,39 +38,40 @@ public class DashboardFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        loadStatistics();
+        binding.btnLogout.setOnClickListener(v -> ((MainActivity) requireActivity()).showLogoutDialog());
+
+        QuizViewModel quizViewModel = new ViewModelProvider(this).get(QuizViewModel.class);
+        quizViewModel.getAllScores().observe(getViewLifecycleOwner(), this::showStatistics);
     }
 
-    private void loadStatistics() {
-        if (getActivity() == null) return;
-        SharedPreferences prefs = getActivity().getSharedPreferences("stats", Context.MODE_PRIVATE);
-        Map<String, ?> allStats = prefs.getAll();
-
-        // Update quick stat cards
-        binding.tvTotalQuizzes.setText(String.valueOf(allStats.size()));
-        binding.tvLanguagesCount.setText(String.valueOf(allStats.size()));
-
-        // Find best score
-        int bestScore = 0;
-        for (Map.Entry<String, ?> entry : allStats.entrySet()) {
-            String info = entry.getValue().toString();
-            try {
-                int score = Integer.parseInt(info.substring(0, 1));
-                if (score > bestScore) bestScore = score;
-            } catch (Exception ignored) {}
-        }
-        binding.tvBestScore.setText(bestScore > 0 ? bestScore + "/5" : "--");
-
-        if (allStats.isEmpty()) {
-            binding.tvNoStats.setVisibility(View.VISIBLE);
-        } else {
-            binding.tvNoStats.setVisibility(View.GONE);
-            binding.statsContainer.removeAllViews();
-
-            for (Map.Entry<String, ?> entry : allStats.entrySet()) {
-                addStatCard(entry.getKey(), entry.getValue().toString());
+    private void showStatistics(List<QuizScoreEntity> scores) {
+        // Les scores sont triés du plus récent au plus ancien : la 1re occurrence d'une langue est son dernier résultat.
+        Map<String, QuizScoreEntity> latestByLanguage = new LinkedHashMap<>();
+        QuizScoreEntity best = null;
+        for (QuizScoreEntity entity : scores) {
+            if (!latestByLanguage.containsKey(entity.getLanguage())) {
+                latestByLanguage.put(entity.getLanguage(), entity);
+            }
+            if (entity.getTotalQuestions() > 0 && (best == null || ratio(entity) > ratio(best))) {
+                best = entity;
             }
         }
+
+        binding.tvTotalQuizzes.setText(String.valueOf(scores.size()));
+        binding.tvLanguagesCount.setText(String.valueOf(latestByLanguage.size()));
+        binding.tvBestScore.setText(best == null
+                ? getString(R.string.dashboard_best_none)
+                : getString(R.string.quiz_score_format, best.getScore(), best.getTotalQuestions()));
+
+        binding.statsContainer.removeAllViews();
+        binding.tvNoStats.setVisibility(scores.isEmpty() ? View.VISIBLE : View.GONE);
+        for (QuizScoreEntity entity : latestByLanguage.values()) {
+            addStatCard(entity);
+        }
+    }
+
+    private static double ratio(QuizScoreEntity e) {
+        return (double) e.getScore() / e.getTotalQuestions();
     }
 
     private int resolveThemeColor(int attrResId) {
@@ -76,59 +80,67 @@ public class DashboardFragment extends Fragment {
         return typedValue.data;
     }
 
-    private void addStatCard(String language, String info) {
+    private void addStatCard(QuizScoreEntity entity) {
+        float d = getResources().getDisplayMetrics().density;
+        int accent = LanguageStyle.accent(entity.getLanguage());
+        int total = entity.getTotalQuestions();
+
         MaterialCardView card = new MaterialCardView(requireContext());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        int marginDp = (int) (12 * getResources().getDisplayMetrics().density);
-        params.setMargins(0, 0, 0, marginDp);
+        params.setMargins(0, 0, 0, (int) (10 * d));
         card.setLayoutParams(params);
-        card.setCardElevation(2f * getResources().getDisplayMetrics().density);
-        card.setRadius(20f * getResources().getDisplayMetrics().density);
-        card.setStrokeWidth(0);
+        card.setCardElevation(0f);
+        card.setRadius(16 * d);
+        card.setCardBackgroundColor(resolveThemeColor(com.google.android.material.R.attr.colorSurface));
+        card.setStrokeColor(resolveThemeColor(com.google.android.material.R.attr.colorSurfaceVariant));
+        card.setStrokeWidth((int) d);
 
-        LinearLayout layout = new LinearLayout(requireContext());
-        layout.setOrientation(LinearLayout.VERTICAL);
-        int padDp = (int) (20 * getResources().getDisplayMetrics().density);
-        layout.setPadding(padDp, padDp, padDp, padDp);
+        LinearLayout column = new LinearLayout(requireContext());
+        column.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * d);
+        column.setPadding(pad, pad, pad, pad);
 
-        // Language name
+        // Ligne 1 : drapeau + langue à gauche, score à droite
+        LinearLayout top = new LinearLayout(requireContext());
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
         TextView tvLang = new TextView(requireContext());
-        tvLang.setText(language);
+        tvLang.setText(LanguageStyle.flag(entity.getLanguage()) + "  " + entity.getLanguage());
         tvLang.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
-        tvLang.setTextColor(resolveThemeColor(androidx.appcompat.R.attr.colorPrimary));
+        tvLang.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurface));
+        tvLang.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        // Score info
-        TextView tvInfo = new TextView(requireContext());
-        tvInfo.setText(info);
-        int infoPad = (int) (8 * getResources().getDisplayMetrics().density);
-        tvInfo.setPadding(0, infoPad, 0, infoPad);
-        tvInfo.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-        tvInfo.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurface));
+        TextView tvScore = new TextView(requireContext());
+        tvScore.setText(getString(R.string.quiz_score_format, entity.getScore(), total));
+        tvScore.setTextAppearance(R.style.TextAppearance_Lingua_HeadlineSmall);
+        tvScore.setTextColor(accent);
 
-        // Progress bar
-        LinearProgressIndicator progressIndicator = new LinearProgressIndicator(requireContext());
-        progressIndicator.setLayoutParams(new LinearLayout.LayoutParams(
+        top.addView(tvLang);
+        top.addView(tvScore);
+
+        // Ligne 2 : niveau
+        TextView tvLevel = new TextView(requireContext());
+        tvLevel.setText(entity.getLevel());
+        tvLevel.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+        tvLevel.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
+        tvLevel.setPadding(0, (int) (2 * d), 0, (int) (12 * d));
+
+        // Ligne 3 : progression dans la couleur de la langue
+        LinearProgressIndicator progress = new LinearProgressIndicator(requireContext());
+        progress.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        progressIndicator.setTrackCornerRadius((int) (4 * getResources().getDisplayMetrics().density));
-        progressIndicator.setTrackThickness((int) (8 * getResources().getDisplayMetrics().density));
-        progressIndicator.setIndicatorColor(resolveThemeColor(androidx.appcompat.R.attr.colorPrimary));
-        progressIndicator.setTrackColor(ContextCompat.getColor(requireContext(), R.color.md_theme_light_surfaceVariant));
+        progress.setTrackCornerRadius((int) (3 * d));
+        progress.setTrackThickness((int) (6 * d));
+        progress.setIndicatorColor(accent);
+        progress.setTrackColor(resolveThemeColor(com.google.android.material.R.attr.colorSurfaceVariant));
+        progress.setProgress(total > 0 ? entity.getScore() * 100 / total : 0);
 
-        if (info.contains("/5")) {
-            try {
-                int score = Integer.parseInt(info.substring(0, 1));
-                progressIndicator.setProgress(score * 20);
-            } catch (Exception e) {
-                progressIndicator.setProgress(0);
-            }
-        }
-
-        layout.addView(tvLang);
-        layout.addView(tvInfo);
-        layout.addView(progressIndicator);
-        card.addView(layout);
-
+        column.addView(top);
+        column.addView(tvLevel);
+        column.addView(progress);
+        card.addView(column);
         binding.statsContainer.addView(card);
     }
 

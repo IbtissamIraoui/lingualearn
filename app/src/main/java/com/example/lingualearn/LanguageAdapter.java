@@ -41,6 +41,7 @@ public class LanguageAdapter extends RecyclerView.Adapter<LanguageAdapter.ViewHo
         Language language = languages.get(position);
         holder.binding.tvFlag.setText(language.flag);
         holder.binding.tvLanguageName.setText(language.name);
+        holder.binding.flagDisc.setBackgroundTintList(android.content.res.ColorStateList.valueOf(LanguageStyle.accent(language.name)));
 
         // Animation moderne au chargement
         holder.itemView.startAnimation(AnimationUtils.loadAnimation(

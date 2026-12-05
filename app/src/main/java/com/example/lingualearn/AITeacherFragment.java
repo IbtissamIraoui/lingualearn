@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.lingualearn.data.local.ChatEntity;
+import com.example.lingualearn.repository.OllamaRepository;
 import com.example.lingualearn.viewmodel.AITeacherViewModel;
 
 import com.example.lingualearn.databinding.FragmentAiTeacherBinding;
@@ -33,16 +34,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
 public class AITeacherFragment extends Fragment {
 
     private FragmentAiTeacherBinding binding;
     private ChatAdapter adapter;
     private List<ChatAdapter.ChatMessage> messages;
-    private OllamaApi ollamaApi;
+    private final OllamaRepository ollamaRepository = new OllamaRepository();
     private TextToSpeech tts;
     private SpeechRecognizer speechRecognizer;
     private AITeacherViewModel aiTeacherViewModel;
@@ -80,8 +77,6 @@ public class AITeacherFragment extends Fragment {
         
         binding.rvChat.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvChat.setAdapter(adapter);
-
-        ollamaApi = RetrofitClient.getClient().create(OllamaApi.class);
 
         // Initialisation TTS
         tts = new TextToSpeech(getContext(), status -> {
@@ -202,21 +197,17 @@ public class AITeacherFragment extends Fragment {
                 "Si l'utilisateur pose une question sur un mot étranger, traduis-le. " +
                 "Sois pédagogique et donne un exemple court.";
         
-        OllamaRequest request = new OllamaRequest("llama3.2:1b", systemPrompt + "\nUtilisateur: " + text, false);
-
-        ollamaApi.generate(request).enqueue(new Callback<OllamaResponse>() {
+        ollamaRepository.generate(systemPrompt + "\nUtilisateur: " + text, new OllamaRepository.Listener() {
             @Override
-            public void onResponse(Call<OllamaResponse> call, Response<OllamaResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    addMessage(response.body().getResponse(), false);
-                } else {
-                    addMessage("Erreur: Impossible de contacter le serveur Ollama.", false);
-                }
+            public void onSuccess(String reply) {
+                if (binding == null) return;
+                addMessage(reply, false);
             }
 
             @Override
-            public void onFailure(Call<OllamaResponse> call, Throwable t) {
-                addMessage("Erreur réseau: " + t.getMessage(), false);
+            public void onError(String message) {
+                if (binding == null) return;
+                addMessage("Erreur: impossible de contacter le serveur (" + message + ").", false);
             }
         });
     }

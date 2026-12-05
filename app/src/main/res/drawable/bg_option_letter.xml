@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="@color/md_theme_light_primaryContainer" />
-    <size android:width="40dp" android:height="40dp" />
+    android:shape="rectangle">
+    <solid android:color="@color/transparent" />
+    <stroke android:width="2dp" android:color="@color/md_theme_light_surfaceVariant" />
+    <corners android:radius="10dp" />
+    <size android:width="32dp" android:height="32dp" />
 </shape>

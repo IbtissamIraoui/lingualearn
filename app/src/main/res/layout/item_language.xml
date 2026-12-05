@@ -7,9 +7,10 @@
     android:layout_marginBottom="10dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="0dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="?attr/colorSurfaceVariant"
     app:rippleColor="?attr/colorPrimaryContainer">
 
     <LinearLayout
@@ -25,11 +26,11 @@
             android:layout_height="52dp">
 
             <View
+                android:id="@+id/flag_disc"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@drawable/circle_background"
-                android:backgroundTint="?attr/colorPrimaryContainer"
-                android:alpha="0.5" />
+                android:alpha="0.16" />
 
             <TextView
                 android:id="@+id/tv_flag"
@@ -47,7 +48,6 @@
             android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-            android:textStyle="bold"
             android:textColor="?attr/colorOnSurface" />
 
         <!-- Chevron -->

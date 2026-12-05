@@ -1,7 +1,6 @@
 package com.example.lingualearn;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.text.Editable;
@@ -10,7 +9,6 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -21,28 +19,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.lingualearn.databinding.FragmentQuizBinding;
 import com.google.android.material.card.MaterialCardView;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import androidx.lifecycle.ViewModelProvider;
+import com.example.lingualearn.quiz.QuizLevel;
+import com.example.lingualearn.quiz.QuizQuestion;
 import com.example.lingualearn.viewmodel.QuizViewModel;
 import com.airbnb.lottie.LottieAnimationView;
 import android.os.Vibrator;
 import android.os.Build;
 import android.os.VibrationEffect;
 
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
 public class QuizFragment extends Fragment {
 
     private FragmentQuizBinding binding;
-    private List<Question> questions;
+    private List<QuizQuestion> questions;
     private int currentQuestionIndex = 0;
     private int score = 0;
     private int selectedOptionIndex = -1;
@@ -69,6 +62,27 @@ public class QuizFragment extends Fragment {
         setupOptionClickListeners();
         binding.btnNext.setOnClickListener(v -> handleNextQuestion());
         binding.btnBackToList.setOnClickListener(v -> resetToSelection());
+        observeQuizGeneration();
+    }
+
+    private void observeQuizGeneration() {
+        quizViewModel.isLoading().observe(getViewLifecycleOwner(), isLoading ->
+                binding.layoutLoading.setVisibility(Boolean.TRUE.equals(isLoading) ? View.VISIBLE : View.GONE));
+
+        quizViewModel.getGeneratedQuiz().observe(getViewLifecycleOwner(), generated -> {
+            if (generated == null) return;
+            quizViewModel.consumeQuiz();
+            questions = generated;
+            binding.layoutSelection.setVisibility(View.GONE);
+            startQuiz();
+        });
+
+        quizViewModel.getGenerationFailed().observe(getViewLifecycleOwner(), failed -> {
+            if (failed == null) return;
+            quizViewModel.consumeError();
+            binding.layoutSelection.setVisibility(View.VISIBLE);
+            Toast.makeText(requireContext(), R.string.quiz_generation_error, Toast.LENGTH_LONG).show();
+        });
     }
 
     private void setupLanguageSelection() {
@@ -128,57 +142,7 @@ public class QuizFragment extends Fragment {
     private void generateQuizWithAI(String language) {
         this.selectedLanguage = language;
         binding.layoutSelection.setVisibility(View.GONE);
-        binding.layoutLoading.setVisibility(View.VISIBLE);
-
-        String prompt = "Génère un quiz de 5 questions pour tester le niveau en " + language + 
-                ". Réponds uniquement avec un JSON pur sous ce format : " +
-                "[{\"text\":\"Question?\", \"options\":[\"A\",\"B\",\"C\",\"D\"], \"correctAnswerIndex\":0}]";
-
-        OllamaApi ollamaApi = RetrofitClient.getClient().create(OllamaApi.class);
-        OllamaRequest request = new OllamaRequest("llama3.2:1b", prompt, false);
-
-        ollamaApi.generate(request).enqueue(new Callback<OllamaResponse>() {
-            @Override
-            public void onResponse(Call<OllamaResponse> call, Response<OllamaResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    try {
-                        String jsonResponse = response.body().getResponse();
-                        if (jsonResponse.contains("[")) {
-                            jsonResponse = jsonResponse.substring(jsonResponse.indexOf("["), jsonResponse.lastIndexOf("]") + 1);
-                        }
-                        
-                        Gson gson = new Gson();
-                        Type listType = new TypeToken<ArrayList<Question>>(){}.getType();
-                        questions = gson.fromJson(jsonResponse, listType);
-                        
-                        if (questions != null && !questions.isEmpty()) {
-                            startQuiz();
-                        } else {
-                            throw new Exception("Liste vide");
-                        }
-                    } catch (Exception e) {
-                        setupDefaultQuestions(language);
-                        startQuiz();
-                    }
-                }
-                binding.layoutLoading.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onFailure(Call<OllamaResponse> call, Throwable t) {
-                binding.layoutLoading.setVisibility(View.GONE);
-                setupDefaultQuestions(language);
-                startQuiz();
-            }
-        });
-    }
-
-    private void setupDefaultQuestions(String language) {
-        questions = new ArrayList<>();
-        for (int i = 1; i <= 5; i++) {
-            questions.add(new Question("Question " + i + " : Comment dit-on 'Bonjour' en " + language + " ?", 
-                    new String[]{"Option A", "Option B", "Option C", "Option D"}, 0));
-        }
+        quizViewModel.generateQuiz(language);
     }
 
     private void startQuiz() {
@@ -201,7 +165,8 @@ public class QuizFragment extends Fragment {
             card.setCardBackgroundColor(resolveThemeColor(com.google.android.material.R.attr.colorSurface));
         }
 
-        Question q = questions.get(currentQuestionIndex);
+        QuizQuestion q = questions.get(currentQuestionIndex);
+        binding.tvQuizTitle.setText(getString(R.string.quiz_question_counter, currentQuestionIndex + 1, questions.size()));
         binding.tvQuestion.setText(q.text);
         binding.tvOption1.setText(q.options[0]);
         binding.tvOption2.setText(q.options[1]);
@@ -216,7 +181,7 @@ public class QuizFragment extends Fragment {
         timer = new CountDownTimer(TIMER_DURATION, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
-                binding.tvTimer.setText("Temps restant : " + (millisUntilFinished / 1000) + "s");
+                binding.tvTimer.setText(getString(R.string.quiz_time_left, millisUntilFinished / 1000));
             }
 
             @Override
@@ -227,6 +192,10 @@ public class QuizFragment extends Fragment {
     }
 
     private void handleNextQuestion() {
+        // Évite le double passage (clic « suivant » + fin du timer quasi simultanés).
+        if (timer != null) timer.cancel();
+        if (questions == null || currentQuestionIndex >= questions.size()) return;
+
         boolean isCorrect = selectedOptionIndex == questions.get(currentQuestionIndex).correctAnswerIndex;
         
         // Retours Haptiques (Vibrations)
@@ -270,15 +239,19 @@ public class QuizFragment extends Fragment {
         binding.progressBar.setVisibility(View.GONE);
         binding.tvTimer.setVisibility(View.GONE);
 
-        String level = (score >= 4) ? "🏆 Expert" : (score >= 2) ? "📚 Intermédiaire" : "🌱 Débutant";
-        binding.tvFinalScore.setText(score + "/5");
+        int total = questions.size();
+        QuizLevel quizLevel = QuizLevel.fromScore(score, total);
+        String level = getString(quizLevel == QuizLevel.EXPERT ? R.string.quiz_level_expert
+                : quizLevel == QuizLevel.INTERMEDIATE ? R.string.quiz_level_intermediate
+                : R.string.quiz_level_beginner);
+        binding.tvFinalScore.setText(getString(R.string.quiz_score_format, score, total));
         binding.tvDeterminedLevel.setText(level);
         binding.layoutResult.setVisibility(View.VISIBLE);
         
         // Animation Lottie si le score est bon
         LottieAnimationView lottieSuccess = binding.getRoot().findViewById(R.id.lottie_success);
         if (lottieSuccess != null) {
-            if (score >= 3) {
+            if (quizLevel != QuizLevel.BEGINNER) {
                 lottieSuccess.setVisibility(View.VISIBLE);
                 lottieSuccess.playAnimation();
             } else {
@@ -290,12 +263,8 @@ public class QuizFragment extends Fragment {
     }
 
     private void saveResultsToBackend(String level) {
-        // Sauvegarde dans SharedPreferences pour le Dashboard (temporaire jusqu'à refonte complète du Dashboard)
-        SharedPreferences prefs = requireActivity().getSharedPreferences("stats", Context.MODE_PRIVATE);
-        prefs.edit().putString(selectedLanguage, score + "/5 - " + level).apply();
-        
-        // Sauvegarde dans Room via ViewModel
-        quizViewModel.insertScore(selectedLanguage, score, 5, level);
+        // Room est la source de vérité (le Dashboard lit les scores depuis la base).
+        quizViewModel.insertScore(selectedLanguage, score, questions.size(), level);
     }
 
     private void resetToSelection() {
@@ -311,18 +280,6 @@ public class QuizFragment extends Fragment {
         binding.layoutResult.setVisibility(View.GONE);
         binding.etSearch.setText("");
         if (timer != null) timer.cancel();
-    }
-
-    private static class Question {
-        String text;
-        String[] options;
-        int correctAnswerIndex;
-
-        Question(String text, String[] options, int correctAnswerIndex) {
-            this.text = text;
-            this.options = options;
-            this.correctAnswerIndex = correctAnswerIndex;
-        }
     }
 
     @Override

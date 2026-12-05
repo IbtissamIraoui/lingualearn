@@ -15,12 +15,20 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        // Configurable via gradle.properties / -Pollama.baseUrl=https://... (jamais en dur dans le code)
+        val ollamaBaseUrl = (project.findProperty("ollama.baseUrl") as String?)
+            ?: "http://72.62.190.80:11434/"
+        val ollamaModel = (project.findProperty("ollama.model") as String?) ?: "llama3.2:1b"
+        buildConfigField("String", "OLLAMA_BASE_URL", "\"$ollamaBaseUrl\"")
+        buildConfigField("String", "OLLAMA_MODEL", "\"$ollamaModel\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -33,6 +41,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
