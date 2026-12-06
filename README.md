@@ -8,13 +8,34 @@
   Application Android pour apprendre une langue en quelques minutes par jour, avec un tuteur IA.
 </p>
 
+<p align="center">
+  <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-0E7C86">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-0A5A62">
+  <img alt="Material 3" src="https://img.shields.io/badge/Material-3-F2B705">
+</p>
+
+## Aperçu
+
+<p align="center">
+  <img src="docs/screenshots/accueil.png" alt="Accueil : parcours en 5 étapes" width="23%">
+  <img src="docs/screenshots/quiz.png" alt="Quiz : choix de la langue" width="23%">
+  <img src="docs/screenshots/tuteur.png" alt="Tuteur IA" width="23%">
+  <img src="docs/screenshots/profil.png" alt="Profil : progression" width="23%">
+</p>
+
+<p align="center">
+  <sub>Accueil · Quiz · Tuteur IA · Profil</sub>
+</p>
+
 ## Fonctionnalités
 
-- **Parcours** : 5 étapes à débloquer, série de jours (🔥) et points d'expérience (⚡).
-- **Quiz** : questions générées par l'IA dans 6 langues (anglais, français, espagnol, arabe, japonais, allemand), avec chronomètre et niveau calculé selon le score.
-- **Tuteur IA** : conversation avec 4 personnalités (professeur bienveillant, examinateur strict, ami d'échange, guide touristique), lecture vocale des réponses et dictée au micro.
-- **Scanner** : reconnaissance de texte avec la caméra (ML Kit).
-- **Profil** : statistiques par langue, meilleur score et déconnexion.
+| Écran | Ce qu'il fait |
+|---|---|
+| **Accueil** | Parcours de 5 étapes à débloquer, série de jours (🔥) et points d'expérience (⚡). |
+| **Quiz** | Questions générées par l'IA en anglais, français, espagnol, arabe, japonais et allemand. Chronomètre, 5 questions, niveau calculé selon le score. |
+| **Tuteur IA** | Conversation avec 4 personnalités (professeur bienveillant, examinateur strict, ami d'échange, guide touristique). Lecture vocale des réponses et dictée au micro. L'historique est conservé. |
+| **Scanner** | Reconnaissance de texte avec la caméra (ML Kit). |
+| **Profil** | Nombre de quiz, meilleur score, résultat par langue, déconnexion. |
 
 ## Technologies
 
@@ -48,6 +69,8 @@ Par défaut, les connexions non chiffrées (HTTP) ne sont autorisées que vers l
 `app/src/main/res/xml/network_security_config.xml`. Si vous changez de serveur, mettez ce fichier à jour,
 ou utilisez HTTPS.
 
+Si le serveur est injoignable, le quiz affiche un message d'erreur et le tuteur indique qu'il ne peut pas répondre.
+
 ## Lancer l'application
 
 ```powershell
@@ -72,6 +95,7 @@ app/src/main/java/com/example/lingualearn/
 ├── data/local/    Base Room
 └── *Fragment.java Écrans (Accueil, Quiz, Tuteur IA, Scanner, Profil, Connexion)
 docs/logo/         Logo au format SVG
+docs/screenshots/  Captures d'écran
 ```
 
 ## Maquette
